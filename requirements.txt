@@ -1,0 +1,9 @@
+torch
+transformers
+accelerate
+bitsandbytes
+langchain
+langchain-community
+langchain-huggingface
+networkx
+scikit-learn
