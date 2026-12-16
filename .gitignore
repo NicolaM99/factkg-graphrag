@@ -1,0 +1,8 @@
+__pycache__/
+.ipynb_checkpoints/
+.env
+.venv/
+*.pickle
+*.pkl
+evaluation_checkpoint.json
+llama3_results*.json
