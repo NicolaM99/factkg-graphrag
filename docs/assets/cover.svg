@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">FactKG — GraphRAG — Knowledge-graph-grounded fact verification</title>
+  <desc id="svg-desc">Cover banner for FactKG GraphRAG showing a six-node knowledge graph illustration.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#1e293b" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="#0b1120"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  <g font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, 'DejaVu Sans', sans-serif">
+    <rect x="64" y="105" width="5" height="24" fill="#c4b5fd"/>
+    <text x="82" y="124" font-size="18" font-weight="600" letter-spacing="3" fill="#c4b5fd">APPLIED AI RESEARCH · GRAPHRAG</text>
+    <text x="64" y="230" font-size="64" font-weight="bold" fill="#f1f5f9">FactKG — GraphRAG</text>
+    <text x="64" y="290" font-size="23" fill="#cbd5e1">Knowledge-graph-grounded fact verification</text>
+    <text x="64" y="452" font-size="16" font-weight="500" letter-spacing="2" fill="#94a3b8">NICOLA MASTROMARINO</text>
+  </g>
+  <g transform="translate(1220,135)">
+      <g fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linejoin="round">
+        <path d="M30 40L180 20"/>
+        <path d="M30 40L100 130"/>
+        <path d="M180 20L100 130"/>
+        <path d="M180 20L290 85"/>
+        <path d="M100 130L290 85"/>
+        <path d="M100 130L230 200"/>
+        <path d="M100 130L40 220"/>
+        <path d="M290 85L230 200"/>
+        <path d="M230 200L40 220"/>
+        <circle cx="30" cy="40" r="12" fill="#111827"/>
+        <circle cx="180" cy="20" r="12" fill="#111827"/>
+        <circle cx="100" cy="130" r="12" fill="#111827"/>
+        <circle cx="290" cy="85" r="12" fill="#111827"/>
+        <circle cx="230" cy="200" r="12" fill="#111827"/>
+        <circle cx="40" cy="220" r="12" fill="#111827"/>
+      </g>
+    </g>
+</svg>
