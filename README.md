@@ -4,7 +4,7 @@
 
 Knowledge-graph-grounded fact verification pipeline combining **FactKG**, **DBpedia 2015**, and **4-bit quantized Llama-3 8B Instruct**.
 
-[Evaluation Notebook](notebooks/factkg-final-fixed.ipynb) · [Dependencies](requirements.txt)
+[Evaluation Notebook](notebooks/factkg-final-fixed.ipynb) · [Core Module](src/factkg_graphrag/core.py) · [Fixture Tests](tests/test_factkg_artifacts_and_logic.py) · [Dependencies](requirements.txt)
 
 ---
 
@@ -90,7 +90,16 @@ Extracted directly from the saved execution metadata and configuration cells of 
 1. Open [`notebooks/factkg-final-fixed.ipynb`](notebooks/factkg-final-fixed.ipynb) in a GPU-enabled Kaggle environment.
 2. Mount the FactKG test split (`factkg_test.pickle`) and DBpedia 2015 light graph (`dbpedia_2015_undirected_light.pickle`) under `/kaggle/input/factkg-dataset/` (only load pickle files from trusted sources, as Python `pickle` deserialization can execute arbitrary code).
 3. Review `RESET_CHECKPOINT`, `IGNORE_INPUT_CHECKPOINTS`, `RUN_SIZE`, and checkpoint input/output paths before running.
-4. Package names are listed in [`requirements.txt`](requirements.txt) without historical version pins (`torch`, `transformers`, `accelerate`, `bitsandbytes`, `langchain`, `langchain-community`, `langchain-huggingface`, `networkx`, `scikit-learn`); exact reproduction depends on compatible library versions plus external dataset/model availability.
+4. Package names are listed in [`requirements.txt`](requirements.txt) without historical version pins (`torch`, `transformers`, `accelerate`, `bitsandbytes`, `langchain`, `langchain-community`, `langchain-huggingface`, `networkx`, `scikit-learn`); note that `networkx` and `langchain-community` were included in the original Kaggle install cell but are not imported directly in the notebook, and Cell 0's summary table lists `RUN_SIZE = 1500` while executed Cell 3 runs `RUN_SIZE = 2000`. Exact reproduction depends on compatible library versions plus external dataset/model availability.
+
+### Local Verification (Offline Synthetic Fixtures)
+
+Reusable pure-Python GraphRAG helpers (`EntityLinker`, `GraphRetriever`, `parse_verdict_response`, `validate_checkpoint`, `compute_evaluation_metrics`, and `resolve_data_path`) are extracted in [`src/factkg_graphrag/core.py`](src/factkg_graphrag/core.py) without modifying the historical notebook. To run the offline artifact-integrity and synthetic-graph tests (no Kaggle, GPU, or external downloads required):
+
+```bash
+pip install pytest
+pytest -v
+```
 
 ---
 
