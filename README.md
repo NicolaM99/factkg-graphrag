@@ -69,12 +69,28 @@ Metrics below are verified directly from the saved final execution output (Cell 
 
 ---
 
-## Reproduction
+## Recorded Environment & Reproduction
+
+### Verified Notebook Execution Environment
+
+Extracted directly from the saved execution metadata and configuration cells of [`notebooks/factkg-final-fixed.ipynb`](notebooks/factkg-final-fixed.ipynb) (no historical package versions have been invented):
+
+| Parameter | Recorded Value |
+| :--- | :--- |
+| **Platform / Accelerator** | Kaggle Notebook (`nvidiaTeslaT4`) |
+| **Python Kernel** | `Python 3.12.12` (`papermill 2.7.0`) |
+| **Final Checkpoint Run** | `2026-05-20` (`20,926.5 s` / ~5.8 hours wall-clock) |
+| **Model Identifier** | `unsloth/llama-3-8b-Instruct-bnb-4bit` (`torch.float16`, `device_map="auto"`) |
+| **Decoding Settings** | `temperature = 0.0`, `do_sample = False`, `max_new_tokens = 80` |
+| **Graph Retrieval Config** | `MAX_HOPS = 1`, `MAX_TRIPLES = 80` over `dbpedia_2015_undirected_light.pickle` (`9,913,189` nodes) |
+| **Checkpointing Config** | `RUN_SIZE = 2000`, `CHECKPOINT_VERSION = "factkg_llama3_prompt_fixed_v1"`, save interval `100` claims (`RESET_CHECKPOINT = False`, `IGNORE_INPUT_CHECKPOINTS = False`) |
+
+### Reproduction Steps
 
 1. Open [`notebooks/factkg-final-fixed.ipynb`](notebooks/factkg-final-fixed.ipynb) in a GPU-enabled Kaggle environment.
 2. Mount the FactKG test split (`factkg_test.pickle`) and DBpedia 2015 light graph (`dbpedia_2015_undirected_light.pickle`) under `/kaggle/input/factkg-dataset/` (only load pickle files from trusted sources, as Python `pickle` deserialization can execute arbitrary code).
-3. Review `RESET_PROGRESS`, `RUN_SIZE`, and checkpoint input/output paths before running.
-4. Package names are listed in [`requirements.txt`](requirements.txt) without version pins; exact reproduction depends on compatible `torch`, `transformers`, `bitsandbytes`, and `accelerate` versions plus external dataset/model availability.
+3. Review `RESET_CHECKPOINT`, `IGNORE_INPUT_CHECKPOINTS`, `RUN_SIZE`, and checkpoint input/output paths before running.
+4. Package names are listed in [`requirements.txt`](requirements.txt) without historical version pins (`torch`, `transformers`, `accelerate`, `bitsandbytes`, `langchain`, `langchain-community`, `langchain-huggingface`, `networkx`, `scikit-learn`); exact reproduction depends on compatible library versions plus external dataset/model availability.
 
 ---
 
