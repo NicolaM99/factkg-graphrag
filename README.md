@@ -1,43 +1,87 @@
-# FactKG — GraphRAG Evaluation
+![FactKG — GraphRAG — Knowledge-graph-grounded fact verification](docs/assets/cover.png)
 
-Knowledge graph-grounded fact verification using FactKG, DBpedia 2015 and Llama-3 8B Instruct (4-bit).
+# FactKG — GraphRAG
 
-## Architecture
+Knowledge-graph-grounded fact verification pipeline combining **FactKG**, **DBpedia 2015**, and **4-bit quantized Llama-3 8B Instruct**.
+
+[Evaluation Notebook](notebooks/factkg-final-fixed.ipynb) · [Dependencies](requirements.txt)
+
+---
+
+## Overview
+
+This repository evaluates structured graph retrieval over **DBpedia 2015** (`9,913,189` nodes) to verify natural-language claims from the **FactKG** test benchmark (`Supported` vs. `Refuted`) using `unsloth/llama-3-8b-Instruct-bnb-4bit` with deterministic decoding and fault-tolerant batch checkpointing.
+
+---
+
+## Pipeline Architecture
 
 ```mermaid
 flowchart LR
- A[FactKG claim] --> B[Dataset entity linking]
- B --> C[DBpedia subgraph retrieval]
- C --> D[Llama-3 reasoning]
- D --> E[Verdict and evaluation]
- E --> F[Persistent checkpoints]
+    A["FactKG Claim"] --> B["Dataset Entity Linking<br/>(Entity_set)"]
+    B --> C["1-Hop DBpedia Retrieval<br/>(MAX_HOPS=1, MAX_TRIPLES=80)"]
+    C --> D["Llama-3 8B Instruct (4-bit)<br/>(T=0.0, greedy decoding)"]
+    D --> E["Verdict Parsing & Metrics"]
+    E --> F["Persistent JSON Checkpoints<br/>(every 100 claims)"]
 ```
 
-## Recorded results
+### Methodological Details
 
-| Metric | Value |
-|---|---:|
-| Claims evaluated | 9,041 |
-| Accuracy | 73.50% |
-| Mean latency | 13.52 s/claim |
-| Recorded errors | 217 |
+- **Entity Grounding:** Resolves candidate DBpedia nodes directly from FactKG's dataset-provided `Entity_set` annotations (`EntityLinker`).
+- **Subgraph Extraction:** Runs undirected 1-hop breadth-first traversal (`MAX_HOPS = 1`, capped at `MAX_TRIPLES = 80` triples per claim) over `dbpedia_2015_undirected_light.pickle`, normalizing inverse relations (`~rel`).
+- **LLM Verification:** Formats retrieved triples into an evidence-grounded prompt evaluated by `unsloth/llama-3-8b-Instruct-bnb-4bit` (`torch.float16`, `temperature = 0.0`, `do_sample = False`, `max_new_tokens = 80`).
+- **Checkpointing:** Persists incremental progress to `evaluation_checkpoint.json` every `100` evaluated claims (`RUN_SIZE = 2000` per Kaggle session) to support multi-session execution across all `9,041` test claims.
 
-| Claim type | Accuracy |
-|---|---:|
-| Existence | 79.52% |
-| Multi claim | 75.83% |
-| Numerical | 75.51% |
-| Negation | 64.99% |
-| Multi hop | 63.72% |
+---
 
-These are historical notebook outputs, not a newly reproduced benchmark. Claim types may overlap. No comparative hallucination-reduction result is established here.
+## Recorded Evaluation Results
+
+Metrics below are verified directly from the saved final execution output (Cell 10) of [`notebooks/factkg-final-fixed.ipynb`](notebooks/factkg-final-fixed.ipynb); the full 9,041-claim GPU benchmark was not re-run during this documentation audit.
+
+### Overall Benchmark Summary
+
+| Metric | Recorded Value |
+| :--- | ---: |
+| Claims evaluated | **9,041 / 9,041** (100.0%) |
+| Overall accuracy | **73.50%** (`0.7350`) |
+| Mean inference latency | **13.52 s / claim** |
+| Recorded runtime / parse errors | **217** |
+
+### Accuracy by Reasoning Category
+
+| Claim Reasoning Type | Sample Count (`n`)* | Accuracy |
+| :--- | ---: | ---: |
+| **Existence** | 1,299 | **79.52%** (`0.7952`) |
+| **Multi-claim** | 3,293 | **75.83%** (`0.7583`) |
+| **Numerical (`num1`)** | 2,376 | **75.51%** (`0.7551`) |
+| **Negation** | 1,314 | **64.99%** (`0.6499`) |
+| **Multi-hop** | 2,073 | **63.72%** (`0.6372`) |
+
+*\*FactKG assigns overlapping reasoning tags per claim, so category counts sum to more than 9,041.*
+
+---
+
+## Limitations and Interpretation
+
+- **1-Hop Retrieval Bound:** Constraining graph traversal to `MAX_HOPS = 1` (`MAX_TRIPLES = 80`) keeps context compact and latency bounded on commodity GPUs, which directly explains why single-hop `Existence` claims reach `79.52%` while `Multi-hop` claims drop to `63.72%`.
+- **Oracle Entity Linking:** The pipeline uses FactKG's `Entity_set` keys rather than an unconstrained end-to-end named-entity disambiguator on raw text.
+- **Scope of Claims:** No ungrounded LLM-only baseline or comparative hallucination-reduction percentage is evaluated in this repository.
+
+---
 
 ## Reproduction
 
-Open [the original notebook](notebooks/factkg-final-fixed.ipynb) in Kaggle with GPU acceleration. Attach the FactKG test pickle (`factkg_test.pickle`) and DBpedia graph (`dbpedia_2015_undirected_light.pickle`) under Kaggle inputs. Use only trusted pickle files. The notebook installs dependencies and loads `unsloth/llama-3-8b-Instruct-bnb-4bit`. Review checkpoint/reset settings before running. The notebook uses Kaggle-specific paths and is preserved with its recorded outputs. Dependencies are not version-locked; datasets and model weights are not included.
+1. Open [`notebooks/factkg-final-fixed.ipynb`](notebooks/factkg-final-fixed.ipynb) in a GPU-enabled Kaggle environment.
+2. Mount the FactKG test split (`factkg_test.pickle`) and DBpedia 2015 light graph (`dbpedia_2015_undirected_light.pickle`) under `/kaggle/input/factkg-dataset/` (only load pickle files from trusted sources, as Python `pickle` deserialization can execute arbitrary code).
+3. Review `RESET_PROGRESS`, `RUN_SIZE`, and checkpoint input/output paths before running.
+4. Package names are listed in [`requirements.txt`](requirements.txt) without version pins; exact reproduction depends on compatible `torch`, `transformers`, `bitsandbytes`, and `accelerate` versions plus external dataset/model availability.
 
-## References
+---
 
-- [FactKG](https://github.com/jiho283/FactKG)
-- [DBpedia](https://www.dbpedia.org/)
-- [Model](https://huggingface.co/unsloth/llama-3-8b-Instruct-bnb-4bit)
+## References and Licensing Note
+
+- Kim, J., et al. (2023). *FactKG: Fact Verification via Reasoning on Knowledge Graphs* (ACL 2023) — [jiho283/FactKG](https://github.com/jiho283/FactKG)
+- [DBpedia Knowledge Base](https://www.dbpedia.org/)
+- [unsloth/llama-3-8b-Instruct-bnb-4bit](https://huggingface.co/unsloth/llama-3-8b-Instruct-bnb-4bit)
+
+No standalone open-source `LICENSE` file is currently bundled in this repository (standard copyright defaults apply); FactKG, DBpedia, and Meta Llama-3 weights remain governed by their respective upstream licenses.
